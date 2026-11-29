@@ -1,0 +1,12 @@
+{
+  "name": "supernupur",
+  "description": "Tools by Super Nupur",
+  "owner": { "name": "Super Nupur", "email": "info@supernupur.com" },
+  "plugins": [
+    {
+      "name": "clicky",
+      "source": "./plugins/clicky",
+      "description": "Clicky for Mac (prototype): points at the place you need to click. It never clicks for you."
+    }
+  ]
+}

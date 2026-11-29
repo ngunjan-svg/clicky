@@ -1,0 +1,87 @@
+#!/bin/bash
+# Clicky for Mac launcher. Builds the helper from source on first use, then runs it.
+#   clicky-run build | home | version
+#   clicky-run dump "App"                       element titles of that app's front window (no body text)
+#   clicky-run dry steps.json                   resolve each step, show nothing
+#   clicky-run show steps.json                  put the pointer on screen (one copy, closes after 10 minutes)
+#   clicky-run terms-text "App" [--window "word"]  print that front window's text if it looks like terms
+#   clicky-run card file.card.json              show the terms result card (the file is read once and deleted)
+#   clicky-run stop                             close any pointer or card
+# Nothing here clicks for the user. Never put text from a page or app inside a command: use a file.
+set -u
+umask 077
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SRC="$ROOT/src/clicky.swift"
+STATE="${CLICKY_HOME:-$HOME/.clicky}"   # everything Clicky writes lives here, outside the plugin folder
+BIN_DIR="$STATE/bin"
+BIN="$BIN_DIR/clicky-mac"
+LOG="$STATE/clicky.log"
+
+die() { printf 'clicky: %s\n' "$1" >&2; exit "${2:-1}"; }
+
+prepare_home() {
+  [ -L "$STATE" ] && die "$STATE is a link. Remove it and try again."
+  mkdir -p "$BIN_DIR" || die "cannot create $STATE"
+  chmod 700 "$STATE" "$BIN_DIR" || die "cannot protect $STATE"
+  touch "$LOG" && chmod 600 "$LOG"
+}
+
+need_tools() {
+  [ "$(uname -s)" = "Darwin" ] || die "Clicky runs on macOS only." 4
+  if ! xcode-select -p >/dev/null 2>&1 || ! xcrun -f swiftc >/dev/null 2>&1; then
+    die "Apple's Command Line Tools are needed to build Clicky. Run this yourself in Terminal:  xcode-select --install  then try again." 4
+  fi
+}
+
+stamp() { cat "$SRC" "$ROOT"/assets/clicky/*.svg | shasum -a 256 | cut -d' ' -f1; }
+
+# rebuilt whenever the source or art differs from what was built (a plugin update, or an edit)
+build() {
+  need_tools
+  prepare_home
+  local want; want="$(stamp)"
+  if [ -x "$BIN" ] && [ "$(cat "$BIN_DIR/source.sha256" 2>/dev/null)" = "$want" ] && [ ! "$SRC" -nt "$BIN" ]; then return 0; fi
+  printf 'clicky: building from source (first run takes up to a minute)...\n' >&2
+  mkdir -p "$BIN_DIR/clicky" && cp -f "$ROOT"/assets/clicky/*.svg "$BIN_DIR/clicky/" || die "cannot copy the art"
+  chmod 600 "$BIN_DIR"/clicky/*.svg
+  local tmp="$BIN_DIR/.build.$$"
+  if ! xcrun swiftc -O "$SRC" -o "$tmp" 2>>"$LOG"; then rm -f "$tmp"; die "build failed. Details: $LOG"; fi
+  chmod 700 "$tmp" && mv -f "$tmp" "$BIN" || die "cannot save the built helper"
+  printf '%s\n' "$want" > "$BIN_DIR/source.sha256"
+}
+
+valid_steps() {
+  [ -f "$1" ] || die "no such steps file"
+  python3 -I -c 'import json,sys; g=json.load(open(sys.argv[1])); assert isinstance(g.get("steps"),list) and g["steps"]' "$1" 2>>"$LOG" || die "not a valid steps file (needs a non-empty \"steps\" list). Details: $LOG"
+}
+
+stop_running() { pkill -x clicky-mac 2>/dev/null; sleep 0.3; }
+
+CMD="${1:-}"; [ $# -gt 0 ] && shift
+case "$CMD" in
+  version) sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$ROOT/.claude-plugin/plugin.json" ;;
+  home) prepare_home; printf '%s\n' "$STATE" ;;
+  build) build; printf 'clicky: ready at %s\n' "$BIN" ;;
+  dump) [ $# -ge 1 ] || die "give the app name"; build; exec "$BIN" --dump "$1" ;;
+  dry) [ $# -ge 1 ] || die "give a steps file"; build; valid_steps "$1"; exec "$BIN" --dry "$1" ;;
+  show)
+    [ $# -ge 1 ] || die "give a steps file"; build; valid_steps "$1"
+    stop_running
+    nohup "$BIN" "$1" >>"$LOG" 2>&1 &
+    ;;
+  terms-text) [ $# -ge 1 ] || die "give the app name"; build; exec "$BIN" --terms-text "$@" ;;
+  card)
+    F="${1:-}"
+    case "$F" in *.card.json) ;; *) die "card needs a file ending .card.json" ;; esac
+    [ -f "$F" ] || die "no such card file"
+    trap 'rm -f -- "$F"' EXIT; trap 'exit 130' INT TERM HUP   # quotes never stay on disk, whatever happens next
+    CARD="$(cat -- "$F")"; rm -f -- "$F"
+    build
+    printf '%s' "$CARD" | "$BIN" --card-check || exit 1       # printf is a shell builtin: the card never shows in ps
+    stop_running
+    printf '%s' "$CARD" | nohup "$BIN" --card >>"$LOG" 2>&1 &
+    ;;
+  stop) pkill -x clicky-mac 2>/dev/null; exit 0 ;;
+  *) sed -n '2,10p' "${BASH_SOURCE[0]}"; exit 1 ;;
+esac

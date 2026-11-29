@@ -1,0 +1,5 @@
+{"app": "Safari",
+ "expect": {"app": "Safari", "window": "Dave's Photo Co", "has": ["Say hello"]},
+ "steps": [
+  {"find": "Say hello", "role": "AXButton", "text": "Right here."}
+ ]}
