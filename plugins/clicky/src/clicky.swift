@@ -1,4 +1,4 @@
-// clicky-mac = CLICKY FOR MAC (prototype). Clicky points at each place the user has to click, one step at a time.
+// clicky-mac = CLICKY FOR MAC. Clicky points at each place the user has to click, one step at a time.
 // Made by Super Nupur. Help: info@supernupur.com
 //
 //   clicky-mac steps.json            the pointer (use scripts/clicky-run, it handles build, one copy, auto-close)
@@ -503,7 +503,7 @@ func lbl(_ size: CGFloat, _ c: NSColor, _ lines: Int) -> NSTextField {
   let t = NSTextField(labelWithString: ""); t.font = NSFont(name: font, size: size); t.textColor = c
   t.maximumNumberOfLines = lines; t.lineBreakMode = .byWordWrapping; t.cell?.wraps = true; return t
 }
-let stepLbl = lbl(13, ink, 1), textLbl = lbl(21, ink, 2), detailLbl = lbl(12, ink, 6)
+let stepLbl = lbl(13, ink, 1), textLbl = lbl(21, ink, 2), detailLbl = lbl(12, ink, 10)
 func button(_ title: String, _ bg: NSColor?, _ fg: NSColor, _ size: CGFloat) -> NSButton {
   let b = NSButton(title: title, target: nil, action: nil); b.isBordered = false; b.wantsLayer = true
   b.attributedTitle = NSAttributedString(string: title, attributes: [.font: NSFont(name: font, size: size)!, .foregroundColor: fg])
@@ -571,7 +571,7 @@ func advance() {
 }
 func showAccess() {
   let bin = URL(fileURLWithPath: args[0]).resolvingSymlinksInPath().path
-  render(text: "Allow Accessibility, then click Next.", detail: "I find buttons by name, so macOS must let me read this app's window. In System Settings > Privacy & Security > Accessibility, tick \"clicky-mac\" (\(bin)) or the app that runs me (Terminal, iTerm, Claude). I only read button names. No screenshots.",
+  render(text: "Allow Accessibility, then click Next.", detail: "I find buttons by name, so macOS must let me read this app's window. In System Settings > Privacy & Security > Accessibility, tick \"clicky-mac\" (\(bin)) or the app that runs me (Terminal, iTerm, Claude). I read names, values and places in this app's window, and page text for a terms check. No screenshots.",
          face: .pointing, header: "One-time setup", ringFrame: nil, nextTitle: "Next ›")
 }
 func apply(_ t: (kind: String, frame: CGRect?, how: String, gotoText: String?)) {

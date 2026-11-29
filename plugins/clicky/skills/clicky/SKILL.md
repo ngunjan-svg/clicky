@@ -2,7 +2,7 @@
 name: clicky
 description: "Show the user where to click on their Mac with Clicky. Use whenever the next step belongs to the user and Claude may not or cannot click it: system or security settings, sign-ins, passwords, permission prompts, final Post, Publish or Send buttons, and terms to accept."
 ---
-# Clicky for Mac (prototype)
+# Clicky for Mac
 
 Do not only write steps. Show them. macOS only.
 

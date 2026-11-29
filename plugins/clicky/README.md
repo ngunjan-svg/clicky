@@ -1,4 +1,4 @@
-# Clicky for Mac (prototype), version 0.1.1
+# Clicky for Mac, version 0.1.2
 
 Show me where to click. Clicky is a pixel helper that Claude Code puts on your screen: it rings the button you need, one step at a time. It never clicks for you. It can also check a terms page against a short list before you accept. Made by Super Nupur.
 
@@ -36,18 +36,18 @@ If Claude Code asks before running a command or writing a file, read it and deci
 - What is kept on your Mac, in `~/.clicky` (only your user can open it): the built helper, a copy of its art and an error log. Claude writes short steps files there (they can hold button names and a window title) and is told to delete them when done.
 
 ## Limits
-- This is a prototype.
+- This is an early version. It has been tried on one Mac.
 - The terms check compares against a short list that is incomplete, not checked by a lawyer, and goes out of date. "Nothing listed" means "nothing on our list was found", not "safe". It cannot see text that has not loaded, collapsed sections, linked policies or pictures of text. English only. Not legal advice.
 - Chrome needs web accessibility switched on (`chrome://accessibility`) before Clicky can see inside pages.
 - Some apps do not tell macOS what their buttons are called. Clicky then cannot ring them.
 - The ring is placed on the main screen; several screens have not been tested.
 
 ## Feedback, problems, help
-- [Send feedback](mailto:info@supernupur.com?subject=Clicky%200.1.1%20feedback)
-- [Report a problem](mailto:info@supernupur.com?subject=Clicky%200.1.1%20problem)
-- [Help](mailto:info@supernupur.com?subject=Clicky%200.1.1%20help)
+- [Send feedback](mailto:info@supernupur.com?subject=Clicky%200.1.2%20feedback)
+- [Report a problem](mailto:info@supernupur.com?subject=Clicky%200.1.2%20problem)
+- [Help](mailto:info@supernupur.com?subject=Clicky%200.1.2%20help)
 
-Or write to info@supernupur.com and say you are on version 0.1.1, your macOS version, and which app you were using. Please do not send passwords or private page text.
+Or write to info@supernupur.com and say you are on version 0.1.2, your macOS version, and which app you were using. Please do not send passwords or private page text.
 
 ## Uninstall
 ```

@@ -6,7 +6,7 @@
     {
       "name": "clicky",
       "source": "./plugins/clicky",
-      "description": "Clicky for Mac (prototype): points at the place you need to click. It never clicks for you."
+      "description": "Clicky for Mac: points at the place you need to click. It never clicks for you."
     }
   ]
 }
