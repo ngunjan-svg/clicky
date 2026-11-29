@@ -1,7 +1,13 @@
 {
   "name": "clicky",
-  "version": "0.1.2",
-  "description": "Clicky for Mac: points at the place you need to click and checks terms against a short list before you accept. It never clicks for you.",
+  "displayName": "Clicky",
+  "version": "0.1.3",
+  "description": "Clicky for Mac rings the button you need to click, and checks terms against a short list before you accept. It never clicks for you. Works in Claude Code on macOS.",
   "author": { "name": "Super Nupur", "email": "info@supernupur.com" },
+  "homepage": "https://supernupur.com/clicky/",
+  "repository": "https://github.com/ngunjan-svg/clicky",
+  "documentationUrl": "https://github.com/ngunjan-svg/clicky/blob/main/plugins/clicky/README.md",
+  "supportUrl": "https://github.com/ngunjan-svg/clicky/blob/main/plugins/clicky/README.md#feedback-problems-help",
+  "privacyPolicyUrl": "https://supernupur.com/clicky/privacy/",
   "keywords": ["macos", "accessibility", "pointer", "terms"]
 }

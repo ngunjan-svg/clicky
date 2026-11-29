@@ -1,10 +1,12 @@
 ---
 name: clicky
-description: "Show the user where to click on their Mac with Clicky. Use whenever the next step belongs to the user and Claude may not or cannot click it: system or security settings, sign-ins, passwords, permission prompts, final Post, Publish or Send buttons, and terms to accept."
+description: "In Claude Code on macOS only: ring the button the user needs to click on their own Mac, or check a terms page against a short list before they accept. Use when the user asks to be shown where to click, or when the next step is theirs to do (system settings, sign-ins, permission prompts, final Post, Publish or Send buttons, terms to accept). Claude never clicks it for them."
 ---
 # Clicky for Mac
 
-Do not only write steps. Show them. macOS only.
+Do not only write steps. Show them.
+
+This works only in Claude Code running on a Mac. Anywhere else (Claude chat, Cowork, another system), say that Clicky cannot run there and give written steps instead.
 
 Run every command as `bash "${CLAUDE_PLUGIN_ROOT}/scripts/clicky-run" <command>`. The first run builds the helper from source. If it says Apple's Command Line Tools are missing, ask the user to run `xcode-select --install` themselves, then wait.
 
@@ -38,7 +40,7 @@ Claude does the judging. Clicky only reads and shows. **Not legal advice.**
    - Something to flag: `{"verdict":"read","points":[{"point":"Trains AI on your photos","quote":"<exact words, under 20>"}]}` (1 to 3 points, each point 70 characters at most).
    - Text truncated, thin, refused, or the real terms are behind a link: no `standard` card. Say what was not read and ask the user to open it.
    - If the command exits with an error, no card is showing. Fix the file and write it again.
-5. In chat, always say: the read may be incomplete, "Nothing listed" means "nothing on our short list was found", not "safe", and this is not legal advice.
+5. In chat, always say: the read may be incomplete, "Nothing listed" means "nothing on our short list was found", not "safe", that an AI did the judging and can be wrong, and that this is not legal advice.
 6. The user decides and the user clicks. Clicky and Claude never click Accept or Agree.
 
 ## Accessibility
