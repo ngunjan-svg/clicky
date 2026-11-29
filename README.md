@@ -1,6 +1,6 @@
 # Super Nupur tools for Claude Code
 
-One plugin: **Clicky for Mac** (prototype), version 0.1.0. It rings the button you need to click. It never clicks for you.
+One plugin: **Clicky for Mac** (prototype), version 0.1.1. It rings the button you need to click. It never clicks for you.
 
 Install (macOS):
 

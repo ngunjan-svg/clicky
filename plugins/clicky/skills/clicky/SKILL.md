@@ -19,6 +19,7 @@ Run every command as `bash "${CLAUDE_PLUGIN_ROOT}/scripts/clicky-run" <command>`
 1. Bring the app forward (`open -a "<App>"`), then run `clicky-run dump "<App>"` to get the real button names.
 2. With the file-writing tool, write a steps file (use the folder printed by `clicky-run home`, with its full path):
    `{"app":"<App>","expect":{"app":"<App>","window":"<part of title>","has":["<button>"]},"goto":[{"find":"<sidebar item>","role":"AXStaticText or AXRow or AXButton or AXCell","text":"Click <item> in the sidebar"}],"steps":[{"find":"<button>","role":"AXButton","text":"Right here."}]}`
+   A step that has `role` or `nth` matches the exact name only, so copy names exactly from `dump`.
    Optional on a step: `nth`, and `x`,`y` (points inside the window) only when there is no `find`. Keep the words short: "Right here." "Click. Now." "Next one." "Good. Go."
 3. `clicky-run dry <file>`. Fix any "not found".
 4. `clicky-run show <file>`. Say in one line what the user will see. Esc or Quit closes it.

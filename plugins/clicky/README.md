@@ -1,4 +1,4 @@
-# Clicky for Mac (prototype), version 0.1.0
+# Clicky for Mac (prototype), version 0.1.1
 
 Show me where to click. Clicky is a pixel helper that Claude Code puts on your screen: it rings the button you need, one step at a time. It never clicks for you. It can also check a terms page against a short list before you accept. Made by Super Nupur.
 
@@ -43,11 +43,11 @@ If Claude Code asks before running a command or writing a file, read it and deci
 - The ring is placed on the main screen; several screens have not been tested.
 
 ## Feedback, problems, help
-- [Send feedback](mailto:info@supernupur.com?subject=Clicky%200.1.0%20feedback)
-- [Report a problem](mailto:info@supernupur.com?subject=Clicky%200.1.0%20problem)
-- [Help](mailto:info@supernupur.com?subject=Clicky%200.1.0%20help)
+- [Send feedback](mailto:info@supernupur.com?subject=Clicky%200.1.1%20feedback)
+- [Report a problem](mailto:info@supernupur.com?subject=Clicky%200.1.1%20problem)
+- [Help](mailto:info@supernupur.com?subject=Clicky%200.1.1%20help)
 
-Or write to info@supernupur.com and say you are on version 0.1.0, your macOS version, and which app you were using. Please do not send passwords or private page text.
+Or write to info@supernupur.com and say you are on version 0.1.1, your macOS version, and which app you were using. Please do not send passwords or private page text.
 
 ## Uninstall
 ```

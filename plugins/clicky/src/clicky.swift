@@ -90,19 +90,43 @@ func roleList(_ s: String?) -> [String] {
   guard let s = s else { return [] }
   return s.replacingOccurrences(of: " or ", with: "|").replacingOccurrences(of: ",", with: "|").split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }
 }
-/// frame (screen points, top-left origin) of the nth element in the window whose title/description/value contains `name`
-func findFrame(_ win: AXUIElement, name: String, role: String?, nth: Int?) -> CGRect? {
+/// every element in the window matching `name` (title / description / value), in walk order.
+/// An exact name beats a partial one ("Display" is not "Displays"): partial matches are used only when no exact match
+/// exists anywhere AND the step gives neither role nor nth. With either given, only the exact name counts.
+func findElements(_ win: AXUIElement, name: String, role: String?, nth: Int?) -> [(el: AXUIElement, frame: CGRect)] {
   let q = norm(name); let roles = roleList(role)
-  for exact in [true, false] {   // an exact name beats a partial one ("Add" is not "Add AppleCare")
-    var count = 0; var found: CGRect?
-    walk(win) { e in
-      if !roles.isEmpty { guard let r = axS(e, "AXRole"), roles.contains(r) else { return false } }
-      guard labels(e).contains(where: { exact ? $0 == q : $0.contains(q) }), let f = axRect(e), f.width > 0, f.height > 0 else { return false }
-      if count == (nth ?? 0) { found = f; return true }
-      count += 1; return false
-    }
-    if let f = found { return f }
+  var exact: [(el: AXUIElement, frame: CGRect)] = [], partial: [(el: AXUIElement, frame: CGRect)] = []; var exactExists = false
+  walk(win) { e in
+    let ls = labels(e); guard ls.contains(where: { $0.contains(q) }) else { return false }
+    let isExact = ls.contains(q); if isExact { exactExists = true }
+    if !roles.isEmpty { guard let r = axS(e, "AXRole"), roles.contains(r) else { return false } }
+    guard let f = axRect(e), f.width > 0, f.height > 0 else { return false }
+    if isExact { exact.append((e, f)) } else { partial.append((e, f)) }
+    return false
   }
+  return exactExists || role != nil || nth != nil ? exact : partial
+}
+/// frame (screen points, top-left origin) of the nth match
+func findFrame(_ win: AXUIElement, name: String, role: String?, nth: Int?) -> CGRect? {
+  let m = findElements(win, name: name, role: role, nth: nth); let n = nth ?? 0
+  return n >= 0 && n < m.count ? m[n].frame : nil
+}
+/// Once a target has been found, Clicky stays with THAT element. If it goes away, no ring: never another match.
+/// Same element = the same AX element, or (apps that rebuild their elements) same role, place and size in a window
+/// with the same title. Touched only on the resolve queue.
+struct Anchor { let el: AXUIElement; let role: String; let at: CGPoint; let size: CGSize; let window: String }
+var anchors: [String: Anchor] = [:]
+func findAnchored(_ key: String, _ win: AXUIElement, name: String, role: String?, nth: Int?) -> CGRect? {
+  let m = findElements(win, name: name, role: role, nth: nth)
+  let o = axRect(win)?.origin ?? .zero; let title = axS(win, "AXTitle") ?? ""
+  func anchor(_ c: (el: AXUIElement, frame: CGRect)) -> CGRect {
+    anchors[key] = Anchor(el: c.el, role: axS(c.el, "AXRole") ?? "", at: CGPoint(x: c.frame.minX - o.x, y: c.frame.minY - o.y), size: c.frame.size, window: title)
+    return c.frame
+  }
+  guard let a = anchors[key] else { let n = nth ?? 0; return n >= 0 && n < m.count ? anchor(m[n]) : nil }
+  if let c = m.first(where: { CFEqual($0.el, a.el) }) { return anchor(c) }
+  if title == a.window, let c = m.first(where: { axS($0.el, "AXRole") == a.role && abs($0.frame.minX - o.x - a.at.x) <= 4 && abs($0.frame.minY - o.y - a.at.y) <= 4
+      && abs($0.frame.width - a.size.width) <= 4 && abs($0.frame.height - a.size.height) <= 4 }) { return anchor(c) }
   return nil
 }
 func shortName(_ app: String) -> String { app.hasPrefix("System ") ? String(app.dropFirst(7)) : app }
@@ -355,10 +379,11 @@ func fallbackFrame(_ s: Step) -> CGRect? {
   let o = origin(); return CGRect(x: o.x + x - 65, y: o.y + y - 45, width: 130, height: 90)
 }
 /// resolve one step: (frame, how) how = ax | xy | none
-func resolveStep(_ s: Step, canRead: Bool) -> (CGRect?, String) {
+func resolveStep(_ s: Step, canRead: Bool, key: String? = nil) -> (CGRect?, String) {
   if let n = s.find, canRead {   // a named element is never replaced by fixed x,y: that put the ring on the wrong window
-    if let a = guide.app, let app = appElem(a), let win = frontWin(app), let f = findFrame(win, name: n, role: s.role, nth: s.nth) { return (f, "ax") }
-    return (nil, "none")
+    if let a = guide.app, let app = appElem(a), let win = frontWin(app),
+       let f = key.map({ findAnchored($0, win, name: n, role: s.role, nth: s.nth) }) ?? findFrame(win, name: n, role: s.role, nth: s.nth) { return (f, "ax") }
+    return (nil, key.map { anchors[$0] != nil } == true ? "gone" : "none")
   }
   if let f = fallbackFrame(s) { return (f, "xy") }
   return (nil, "none")
@@ -570,7 +595,7 @@ func apply(_ t: (kind: String, frame: CGRect?, how: String, gotoText: String?)) 
   if t.frame == nil { markMissing() } else { missingSince = nil; stuck = false }
   if t.frame == nil && clickedStep == i { advance(); return }   // the user clicked it and it went away: next step
   let impatient = Date().timeIntervalSince(stepStart) > 20 && t.frame != nil
-  let text = t.frame == nil ? (stuck ? "Stuck. Skip?" : "Not found. Scroll or open it.") : (impatient ? "Come on. Click." : (s.text ?? "Right here."))
+  let text = t.frame == nil ? (stuck ? "Stuck. Skip?" : (t.how == "gone" ? "Gone. Click Next." : "Not found. Scroll or open it.")) : (impatient ? "Come on. Click." : (s.text ?? "Right here."))
   render(text: text, detail: nil, face: impatient ? .impatient : .pointing, header: "Step \(i + 1) of \(steps.count)", ringFrame: t.frame, nextTitle: stuck ? "Skip ›" : (i == steps.count - 1 ? "Done ✓" : "Next ›"))
 }
 func markMissing() { if missingSince == nil { missingSince = Date() }; if Date().timeIntervalSince(missingSince!) > 60 { stuck = true } }
@@ -583,7 +608,7 @@ func compute(_ idx: Int, canRead: Bool) -> (kind: String, frame: CGRect?, how: S
     if sc.kind == "wrongScreen" { for (g, f) in resolveGoto(s.goto ?? guide.goto ?? [], app: exp?.app ?? guide.app, canRead: canRead) { if let f = f { return (sc.kind, f, "goto", g.text ?? "Click \(g.find).") } } }
     return (sc.kind, nil, "none", nil)
   }
-  let (f, how) = resolveStep(s, canRead: canRead); return ("ok", f, how, nil)
+  let (f, how) = resolveStep(s, canRead: canRead, key: "step \(idx)"); return ("ok", f, how, nil)
 }
 func tick() {
   if mode == .access {

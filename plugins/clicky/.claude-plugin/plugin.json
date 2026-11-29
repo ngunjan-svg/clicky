@@ -1,6 +1,6 @@
 {
   "name": "clicky",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Clicky for Mac (prototype): points at the place you need to click and checks terms against a short list before you accept. It never clicks for you.",
   "author": { "name": "Super Nupur", "email": "info@supernupur.com" },
   "keywords": ["macos", "accessibility", "pointer", "terms"]
